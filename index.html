@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GynaData - Dúvidas em Ginecologia com Dados Epidemiológicos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            background: #fef9f5;
+            color: #2d2a2a;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #b23c5c;
+            margin-bottom: 8px;
+        }
+
+        .aviso {
+            background: #fff1e6;
+            border-left: 6px solid #e67e22;
+            padding: 12px 18px;
+            border-radius: 16px;
+            margin: 20px 0;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            transition: all 0.1s ease;
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #ffe0d4;
+            padding-bottom: 8px;
+        }
+
+        input, select, button {
+            font-size: 1rem;
+            padding: 12px 16px;
+            border-radius: 60px;
+            border: 1px solid #e2c7bc;
+            width: 100%;
+            margin-bottom: 12px;
+            background: #fff;
+        }
+
+        button {
+            background: #b23c5c;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #8e2e4a;
+        }
+
+        .resposta {
+            background: #f9ede8;
+            padding: 14px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            border-left: 4px solid #b23c5c;
+        }
+
+        .dashboard {
+            background: #f4f0f0;
+            border-radius: 28px;
+            padding: 18px;
+            margin-top: 24px;
+        }
+
+        .dashboard h3 {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            color: #1e4a6b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 8px 6px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #e6dad5;
+        }
+
+        .export-btn {
+            background: #2c6e49;
+            margin-top: 16px;
+            width: auto;
+            display: inline-block;
+        }
+
+        .faixa-etaria {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        small {
+            color: #6c5a53;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #ac9c94;
+        }
+
+        @media (max-width: 760px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🩺 GynaData</h1>
+    <p style="margin-bottom: 10px;">Esclareça dúvidas em ginecologia · Dados anônimos ajudam o Ministério da Saúde</p>
+
+    <div class="aviso">
+        ⚠️ Informações educativas — não substituem consulta médica. <br>
+        Seus dados são 100% anônimos: <strong>nenhum identificador é salvo</strong>, apenas agregamos categorias para melhorar políticas públicas.
+    </div>
+
+    <div class="grid">
+        <!-- COLUDA ESQUERDA: dúvidas -->
+        <div class="card">
+            <h2>🔍 Tire sua dúvida agora</h2>
+            <label>🗣️ Digite sua pergunta:</label>
+            <input type="text" id="pergunta" placeholder="Ex: corrimento com coceira, atraso menstrual, dor na relação...">
+            
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <div style="flex:1">
+                    <label>📅 Idade:</label>
+                    <select id="idade">
+                        <option value="13-17">13–17 anos</option>
+                        <option value="18-30" selected>18–30 anos</option>
+                        <option value="31-45">31–45 anos</option>
+                        <option value="46-60">46–60 anos</option>
+                        <option value="60+">Acima de 60</option>
+                    </select>
+                </div>
+                <div style="flex:1">
+                    <label>🌎 Região (Brasil):</label>
+                    <select id="regiao">
+                        <option value="Norte">Norte</option>
+                        <option value="Nordeste">Nordeste</option>
+                        <option value="Centro-Oeste">Centro-Oeste</option>
+                        <option value="Sudeste" selected>Sudeste</option>
+                        <option value="Sul">Sul</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="btnPerguntar">💬 Perguntar e contribuir com dados</button>
+            <div id="respostaBox" class="resposta" style="display: none;"></div>
+        </div>
+
+        <!-- COLUNA DIREITA: Visão epidemiológica -->
+        <div class="card">
+            <h2>📊 Amostra epidemiológica (anônima)</h2>
+            <p><strong>Dados agregados de outras pessoas</strong> — Últimas 7 dias simulados.</p>
+            <div id="estatisticas">
+                <!-- Tabela será preenchida via JS -->
+            </div>
+            <button id="exportarJSON" class="export-btn">📎 Exportar JSON agregado (para MS)</button>
+            <button id="resetarDados" style="background:#906f64; margin-top:8px;">🗑️ Resetar dados de demonstração</button>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <h3>🗺️ Por que participar? seus dados anônimos podem:</h3>
+        <ul style="margin-left: 25px; line-height: 1.5;">
+            <li>✓ Mapear queixas de corrimento por região → campanhas antifúngicas</li>
+            <li>✓ Identificar alta demanda sobre endometriose → capacitar atenção primária</li>
+            <li>✓ Acompanhar picos de dúvidas sobre menopausa em diferentes faixas etárias</li>
+            <li>✓ Ajudar o MS a direcionar recursos e guias informativos</li>
+        </ul>
+    </div>
+    <footer>
+        GynaData Demo — Nenhum dado pessoal (nome, IP, CPF) é coletado. Totalmente anônimo.
+    </footer>
+</div>
+
+<script>
+    // MAPEAMENTO de palavras-chave -> categoria ginecológica
+    const mapaCategoria = [
+        { palavras: ["corrimento", "secreção", "cheiro", "odor", "amarelado", "esverdeado", "candidíase", "coceira", "vulvar"], categoria: "Corrimento / Prurido / Infecções" },
+        { palavras: ["atraso", "menstruação atrasou", "ciclo irregular", "falta menstruar"], categoria: "Alterações do ciclo menstrual" },
+        { palavras: ["dor pélvica", "cólica forte", "endometriose", "dor na relação", "dispareunia"], categoria: "Dor pélvica / Endometriose" },
+        { palavras: ["papanicolau", "preventivo", "exame", "colposcopia"], categoria: "Exames de rotina / Rastreamento" },
+        { palavras: ["menopausa", "climatério", "calor", "fogacho", "secura vaginal"], categoria: "Climatério / Menopausa" },
+        { palavras: ["anticoncepcional", "DIU", "implante", "pílula", "laqueadura"], categoria: "Métodos contraceptivos" },
+        { palabras: ["gravidez", "teste", "beta", "gestação", "engravidar"], categoria: "Gestação / Dúvidas sobre gravidez" },
+        { palavras: ["HPV", "verruga", "lesão", "vulvar"], categoria: "HPV / IST" }
+    ];
+
+    // Chave localStorage
+    const STORAGE_KEY = "gynadata_anonimo";
+
+    // Estrutura: { categorias: { "NomeCategoria": { total: 0, regioes: { "Norte":0, ... }, idades: {...} }, dataReferencia: "2025-01-XX" }
+    function getDados() {
+        let dados = localStorage.getItem(STORAGE_KEY);
+        if (!dados) {
+            // inicia agregador vazio
+            const empty = {
+                registrosTotais: 0,
+                categorias: {},
+                ultimaAtualizacao: new Date().toISOString()
+            };
+            return empty;
+        }
+        return JSON.parse(dados);
+    }
+
+    function salvarDados(dados) {
+        dados.ultimaAtualizacao = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
+        renderizarDashboard();
+    }
+
+    function inicializarCategoriaSeNecessario(dados, categoriaNome) {
+        if (!dados.categorias[categoriaNome]) {
+            dados.categorias[categoriaNome] = {
+                total: 0,
+                regioes: { "Norte":0, "Nordeste":0, "Centro-Oeste":0, "Sudeste":0, "Sul":0 },
+                idades: { "13-17":0, "18-30":0, "31-45":0, "46-60":0, "60+":0 }
+            };
+        }
+    }
+
+    // detecta categoria baseada no texto da pergunta
+    function detectarCategoria(pergunta) {
+        const text = pergunta.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        for (let item of mapaCategoria) {
+            for (let palavra of item.palavras) {
+                if (text.includes(palavra)) {
+                    return item.categoria;
+                }
+            }
+        }
+        return "Outras dúvidas ginecológicas";
+    }
+
+    // Registrar dúvida anônima
+    function registrarDuvida(pergunta, regiao, idadeFaixa) {
+        const dados = getDados();
+        const categoria = detectarCategoria(pergunta);
+        
+        inicializarCategoriaSeNecessario(dados, categoria);
+
+        dados.categorias[categoria].total += 1;
+        dados.categorias[categoria].regioes[regiao] += 1;
+        dados.categorias[categoria].idades[idadeFaixa] += 1;
+        dados.registrosTotais = (dados.registrosTotais || 0) + 1;
+        
+        salvarDados(dados);
+        return categoria;
+    }
+
+    // Gerar resposta baseada na pergunta (educativa)
+    function gerarResposta(pergunta) {
+        const perguntaLC = pergunta.toLowerCase();
+        if (perguntaLC.includes("corrimento") && perguntaLC.includes("coceira")) 
+            return "Corrimento com coceira pode indicar candidíase ou reação alérgica. Evite duchas e procure um ginecologista para coleta de secreção.";
+        if (perguntaLC.includes("corrimento") && (perguntaLC.includes("cheiro") || perguntaLC.includes("odor")))
+            return "Odor forte no corrimento geralmente sugere vaginose bacteriana. o tratamento é simples, mas exame clínico é importante.";
+        if (perguntaLC.includes("atraso menstrual"))
+            return "Atraso menstrual pode ocorrer por estresse, mudança hormonal ou gravidez. Se atraso > 10 dias, faça teste de farmácia e consulte um médico.";
+        if (perguntaLC.includes("endometriose") || perguntaLC.includes("dor pélvica"))
+            return "Dor pélvica intensa durante o ciclo ou relação pode ser endometriose. O diagnóstico é clínico e por imagem. Procure um ginecologista especialista.";
+        if (perguntaLC.includes("papanicolau") || perguntaLC.includes("preventivo"))
+            return "O preventivo (Papanicolau) rastreia lesões do colo do útero. Deve ser feito anualmente após início da vida sexual ou conforme orientação médica.";
+        if (perguntaLC.includes("menopausa"))
+            return "Menopausa geralmente ocorre após 45-50 anos. Os sintomas podem incluir fogachos e ressecamento. Terapias hormonais e não hormonais ajudam.";
+        if (perguntaLC.includes("anticoncepcional") || perguntaLC.includes("pilula"))
+            return "Os métodos contraceptivos têm indicações diferentes. Consulte seu médico para entender qual é o mais adequado ao seu perfil.";
+        if (perguntaLC.includes("hpv") || perguntaLC.includes("verruga"))
+            return "HPV é a infecção sexualmente transmissível mais comum. A vacina previne os tipos de maior risco. Exame ginecológico periódico é essencial.";
+        
+        return "Sua dúvida é importante! Recomendamos anotar os sintomas e agendar uma consulta ginecológica para avaliação personalizada.";
+    }
+
+    // Renderizar dashboard agregado (amostra anônima)
+    function renderizarDashboard() {
+        const dados = getDados();
+        const container = document.getElementById("estatisticas");
+        if (!container) return;
+        
+        if (dados.registrosTotais === 0 || Object.keys(dados.categorias).length === 0) {
+            container.innerHTML = `<p style="padding: 20px; text-align:center">📭 Nenhuma dúvida registrada ainda. Faça uma pergunta para gerar a amostra epidemiológica.</p>`;
+            return;
+        }
+        
+        let html = `<table>
+            <thead>
+                <tr><th>Categoria</th><th>Total</th><th>Principais regiões</th><th>Faixa etária mais comum</th></tr>
+            </thead>
+            <tbody>`;
+        
+        for (let [cat, valores] of Object.entries(dados.categorias).sort((a,b) => b[1].total - a[1].total)) {
+            let principalRegiao = Object.entries(valores.regioes).sort((a,b) => b[1] - a[1])[0][0];
+            let principalIdade = Object.entries(valores.idades).sort((a,b) => b[1] - a[1])[0][0];
+            html += `<tr>
+                        <td><strong>${cat}</strong></td>
+                        <td>${valores.total}</td>
+                        <td>${principalRegiao} (${valores.regioes[principalRegiao]} consultas)</td>
+                        <td>${principalIdade} anos</td>
+                    </tr>`;
+        }
+        html += `</tbody></table>
+                 <small>🔄 Dados brutos, anônimos e agregados. Total de participações: ${dados.registrosTotais}</small>`;
+        container.innerHTML = html;
+    }
+
+    // Exportar JSON para o Ministério da Saúde (sem identificadores)
+    function exportarJSON() {
+        const dados = getDados();
+        const exportObj = {
+            fonte: "GynaData - Amostra Epidemiológica",
+            anonimo: true,
+            dataExtracao: new Date().toISOString(),
+            totalRegistros: dados.registrosTotais,
+            categorias: dados.categorias,
+            observacao: "Dados agregados, sem identificação de pacientes. Auxilia vigilância em ginecologia."
+        };
+        const jsonStr = JSON.stringify(exportObj, null, 2);
+        const blob = new Blob([jsonStr], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `gynadata_ms_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        alert("✅ JSON agregado exportado! perfeitamente anônimo.");
+    }
+
+    function resetarDados() {
+        if (confirm("Tem certeza? Isso apagará toda a amostra epidemiológica (dados anônimos).")) {
+            localStorage.removeItem(STORAGE_KEY);
+            renderizarDashboard();
+            alert("Base de dados reiniciada.");
+        }
+    }
+
+    // Interação principal: pergunta
+    function fazerPergunta() {
+        const perguntaInput = document.getElementById("pergunta");
+        const pergunta = perguntaInput.value.trim();
+        if (!pergunta) {
+            alert("Digite uma dúvida em ginecologia.");
+            return;
+        }
+        const idade = document.getElementById("idade").value;
+        const regiao = document.getElementById("regiao").value;
+
+        // Registrar dados anônimos para epidemiologia
+        const categoriaRegistrada = registrarDuvida(pergunta, regiao, idade);
+        
+        // Gerar resposta educacional
+        const respostaTexto = gerarResposta(pergunta);
+        const respostaDiv = document.getElementById("respostaBox");
+        respostaDiv.style.display = "block";
+        respostaDiv.innerHTML = `<strong>🔍 Resposta:</strong> ${respostaTexto}<br><small>📊 Sua dúvida foi registrada anonimamente na categoria: ${categoriaRegistrada}</small>`;
+        
+        // Opcional: limpar campo mantendo histórico de dúvida
+        perguntaInput.value = "";
+        
+        // scroll suave
+        respostaDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // Eventos e inicialização
+    document.getElementById("btnPerguntar").addEventListener("click", fazerPergunta);
+    document.getElementById("exportarJSON").addEventListener("click", exportarJSON);
+    document.getElementById("resetarDados").addEventListener("click", resetarDados);
+    
+    // Inicializa dashboard
+    renderizarDashboard();
+
+    // Permitir enter no campo pergunta
+    document.getElementById("pergunta").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") fazerPergunta();
+    });
+</script>
+</body>
+</html>
